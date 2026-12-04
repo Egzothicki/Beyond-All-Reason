@@ -4,6 +4,8 @@
   - Dragon's Rage reload 15s -> 9s, rockets land slightly more spread out
   - Dragon's Constitution health 9600 -> 5600, metal cost 1250 -> 1060
   - Obligator missile damage 255 -> 314
+- [Fixed]
+  - Zombie wrecks could still rise as a whole pack instead of a single unit, mostly when a weapon reduced the wreck to a heap or when several zombies of one type died close together.
 
 # November
 - [Aircraft] Aircraft shot while landed use their normal death explosion damage and radius. Aircraft shot in flight use their full crash explosion by default.

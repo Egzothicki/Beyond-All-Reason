@@ -274,6 +274,8 @@ local pendingWraithFeeds = {}
 local pendingWraithSpawns = {}
 local wreckWraithFeeds = {}
 local createdFeaturesByPosition = {}
+-- a wreck hit after the engine's feature update is removed one frame after its heap appears
+local createdFeaturesLastFrameByPosition = {}
 local resurrectableWreckCells = {}
 local wreckCellIndex = {}
 local heapFeatureDefIDs = {}
@@ -1935,7 +1937,8 @@ function gadget:GameFrame(frame)
 		pollWatchedBuilders()
 	end
 	processDueCorpses(frame)
-	if next(createdFeaturesByPosition) then
+	if next(createdFeaturesByPosition) or next(createdFeaturesLastFrameByPosition) then
+		createdFeaturesLastFrameByPosition = createdFeaturesByPosition
 		createdFeaturesByPosition = {}
 	end
 end
@@ -2154,8 +2157,8 @@ local function wasCorpseReclaimedOrResurrected(featureID)
 	return resurrectProgress ~= nil and resurrectProgress >= 1
 end
 
-local function findSuccessorFeatureID(featureID, featureX, featureY, featureZ)
-	local bucket = createdFeaturesByPosition[featurePositionKey(featureX, featureY, featureZ)]
+local function findSuccessorFeatureIDIn(createdFeatures, featureID, featureX, featureY, featureZ)
+	local bucket = createdFeatures[featurePositionKey(featureX, featureY, featureZ)]
 	if not bucket then
 		return
 	end
@@ -2169,6 +2172,16 @@ local function findSuccessorFeatureID(featureID, featureX, featureY, featureZ)
 			successorX = entry.x
 			successorZ = entry.z
 		end
+	end
+	return successorFeatureID, successorX, successorZ
+end
+
+local function findSuccessorFeatureID(featureID, featureX, featureY, featureZ)
+	local successorFeatureID, successorX, successorZ =
+		findSuccessorFeatureIDIn(createdFeaturesByPosition, featureID, featureX, featureY, featureZ)
+	if not successorFeatureID then
+		successorFeatureID, successorX, successorZ =
+			findSuccessorFeatureIDIn(createdFeaturesLastFrameByPosition, featureID, featureX, featureY, featureZ)
 	end
 	return successorFeatureID, successorX, successorZ
 end
@@ -2437,6 +2450,7 @@ local function clearWraithState()
 	pendingWraithSpawns = {}
 	wreckWraithFeeds = {}
 	createdFeaturesByPosition = {}
+	createdFeaturesLastFrameByPosition = {}
 end
 
 ---Drops every queued corpse spawn without affecting zombies already raised.
