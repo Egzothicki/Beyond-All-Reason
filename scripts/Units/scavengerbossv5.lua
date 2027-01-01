@@ -115,6 +115,32 @@ local function GetSpeedParams()
 	return Game.gameSpeed / (EXPORT_FPS * frames), frames * FRAME_MS
 end
 
+---@type table<string, any>
+local STEP = {
+	heavyDust = "footstep-huge",
+	lightDust = "footstep-medium",
+	sound = "korgstep",
+	volume = 2,
+	-- x, z: where the foot lands, in unit space (left is +x)
+	frontLeft = { x = 61, z = 141, heavy = true },
+	frontRight = { x = -61, z = 141, heavy = true },
+	middleLeft = { x = 74, z = 19 },
+	middleRight = { x = -74, z = 19 },
+	backLeft = { x = 52, z = -74 },
+	backRight = { x = -52, z = -74 },
+}
+
+STEP.Land = function(foot)
+	local x, _, z = Spring.GetUnitPosition(unitID) ---@as number, number, number
+	local frontX, _, frontZ = Spring.GetUnitDirection(unitID) ---@as number, number, number
+	x, z = x + foot.x * frontZ + foot.z * frontX, z - foot.x * frontX + foot.z * frontZ
+	local y = math.max(0, Spring.GetGroundHeight(x, z))
+	Spring.SpawnCEG(foot.heavy and STEP.heavyDust or STEP.lightDust, x, y, z, 0, 1, 0)
+	if foot.heavy then
+		Spring.PlaySoundFile(STEP.sound, STEP.volume, x, y, z)
+	end
+end
+
 local function Walk()
 	Signal(SIG_WALK)
 	SetSignalMask(SIG_WALK)
@@ -254,6 +280,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 20
+		STEP.Land(STEP.backRight)
 		Move(P.base, z_axis, A(-2.119344, 0.010289), 59.572218 * speedMult)
 		Move(P.base, y_axis, A(0.988224, -0.005208), 30.137901 * speedMult)
 		Turn(P.base, x_axis, A(0.012948, 0.000011), 0.061552 * speedMult)
@@ -383,6 +410,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 35
+		STEP.Land(STEP.middleRight)
 		Move(P.base, z_axis, A(-3.383462, 0.010289), 18.411276 * speedMult)
 		Move(P.base, y_axis, A(1.734627, -0.005208), 7.960739 * speedMult)
 		Turn(P.base, x_axis, A(-0.007627, 0.000011), 0.225028 * speedMult)
@@ -512,6 +540,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 50
+		STEP.Land(STEP.backLeft)
 		Move(P.base, z_axis, A(2.147790, 0.010289), 59.417428 * speedMult)
 		Move(P.base, y_axis, A(-1.002808, -0.005208), 30.070953 * speedMult)
 		Turn(P.base, x_axis, A(-0.012884, 0.000011), 0.063444 * speedMult)
@@ -641,6 +670,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 65
+		STEP.Land(STEP.middleLeft)
 		Move(P.base, z_axis, A(3.365406, 0.010289), 18.910797 * speedMult)
 		Move(P.base, y_axis, A(-1.726196, -0.005208), 8.213539 * speedMult)
 		Turn(P.base, x_axis, A(0.007735, 0.000011), 0.224495 * speedMult)
@@ -685,6 +715,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 70
+		STEP.Land(STEP.frontRight)
 		Move(P.base, z_axis, A(1.828565, 0.010289), 46.105227 * speedMult)
 		Move(P.base, y_axis, A(-0.987457, -0.005208), 22.162170 * speedMult)
 		Turn(P.base, x_axis, A(0.013135, 0.000011), 0.161989 * speedMult)
@@ -771,6 +802,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 80
+		STEP.Land(STEP.backRight)
 		Move(P.base, z_axis, A(-2.176081, 0.010289), 59.258392 * speedMult)
 		Move(P.base, y_axis, A(1.017319, -0.005208), 30.001831 * speedMult)
 		Turn(P.base, x_axis, A(0.012819, 0.000011), 0.065331 * speedMult)
@@ -900,6 +932,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 95
+		STEP.Land(STEP.middleRight)
 		Move(P.base, z_axis, A(-3.347111, 0.010289), 19.408972 * speedMult)
 		Move(P.base, y_axis, A(1.717644, -0.005208), 8.465767 * speedMult)
 		Turn(P.base, x_axis, A(-0.007843, 0.000011), 0.223946 * speedMult)
@@ -1029,6 +1062,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 110
+		STEP.Land(STEP.backLeft)
 		Move(P.base, z_axis, A(2.204220, 0.010289), 59.095227 * speedMult)
 		Move(P.base, y_axis, A(-1.031761, -0.005208), 29.930763 * speedMult)
 		Turn(P.base, x_axis, A(-0.012753, 0.000011), 0.067214 * speedMult)
@@ -1158,6 +1192,7 @@ local function Walk()
 		Sleep(sleepTime)
 		speedMult, sleepTime = GetSpeedParams()
 		-- Frame: 5 (loop)
+		STEP.Land(STEP.middleLeft)
 		Move(P.base, y_axis, A(-1.742935, -0.005208), 7.698450 * speedMult)
 		Move(P.base, z_axis, A(3.401280, 0.010289), 17.724810 * speedMult)
 		Move(P.flhinge, y_axis, A(0.000001, 3.186940), 162.906270 * speedMult)
@@ -1198,6 +1233,7 @@ local function Walk()
 			Turn(P.spine2, x_axis, A(0.010745, 0.000060), 0.653070 * speedMult)
 		end
 		Sleep(sleepTime)
+		STEP.Land(STEP.frontLeft)
 	end
 end
 
